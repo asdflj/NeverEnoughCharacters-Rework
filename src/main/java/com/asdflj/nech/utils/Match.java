@@ -161,7 +161,18 @@ public class Match {
             s2 = s2.substring(start ? 2 : 0, s2.length() - (end ? 2 : 0));
         }
 
-        return contains(s1, s2);
+        return contains(s1, removeQuote(s2));
+    }
+
+    private static String removeQuote(String src) {
+        if (src == null) {
+            return "";
+        }
+        var t = src.toLowerCase();
+        if (src.length() >= 4 && t.startsWith("\\q") && t.endsWith("\\e")) {
+            return src.substring(2, src.length() - 2);
+        }
+        return src;
     }
 
     public static void onConfigChange() {
