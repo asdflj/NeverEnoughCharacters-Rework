@@ -64,28 +64,29 @@ public interface Transformer {
             if (node instanceof MethodInsnNode
                 && (node.getOpcode() == 182 || node.getOpcode() == 183 || node.getOpcode() == 184)) {
                 MethodInsnNode insnNode = (MethodInsnNode) node;
-                if (insnNode.owner.equals(owner) && insnNode.name.equals(name)) {
+                if (owner.equals(insnNode.owner) && name.equals(insnNode.name)) {
                     methodNode.instructions.set(insnNode, new MethodInsnNode(op, newOwner, newName, id, isInterface));
                     ret = true;
                 }
-            }
-
-            if (node instanceof InvokeDynamicInsnNode && node.getOpcode() == 186 && arg1 != null && arg2 != null) {
-                InvokeDynamicInsnNode insnNode = (InvokeDynamicInsnNode) node;
-                if (insnNode.bsmArgs[1] instanceof Handle) {
-                    Handle h = (Handle) insnNode.bsmArgs[1];
-                    if (h.getOwner()
-                        .equals(owner)
-                        && h.getName()
-                            .equals(name)) {
-                        Object[] args = new Object[] { Type.getType(arg1), new Handle(6, newOwner, newName, id),
-                            Type.getType(arg2) };
-                        methodNode.instructions
-                            .set(insnNode, new InvokeDynamicInsnNode(insnNode.name, insnNode.desc, insnNode.bsm, args));
-                        ret = true;
+            } else
+                if (node instanceof InvokeDynamicInsnNode && node.getOpcode() == 186 && arg1 != null && arg2 != null) {
+                    InvokeDynamicInsnNode insnNode = (InvokeDynamicInsnNode) node;
+                    if (insnNode.bsm != null && "java/lang/invoke/LambdaMetafactory".equals(insnNode.bsm.getOwner())
+                        && "metafactory".equals(insnNode.bsm.getName())
+                        && insnNode.bsmArgs != null
+                        && insnNode.bsmArgs.length == 3
+                        && insnNode.bsmArgs[1] instanceof Handle) {
+                        Handle h = (Handle) insnNode.bsmArgs[1];
+                        if (owner.equals(h.getOwner()) && name.equals(h.getName())) {
+                            Object[] args = new Object[] { Type.getType(arg1), new Handle(6, newOwner, newName, id),
+                                Type.getType(arg2) };
+                            methodNode.instructions.set(
+                                insnNode,
+                                new InvokeDynamicInsnNode(insnNode.name, insnNode.desc, insnNode.bsm, args));
+                            ret = true;
+                        }
                     }
                 }
-            }
         }
 
         return ret;
