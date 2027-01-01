@@ -49,7 +49,9 @@ public class TransformerLateContains extends Transformer.Configurable {
         if (pattern.equals(methodName)) return true;
         boolean head = pattern.startsWith("*");
         boolean tail = pattern.endsWith("*");
-        if (head && tail) return methodName.contains(pattern.substring(1, pattern.length() - 1));
+        if (head && tail) {
+            return pattern.length() <= 2 || methodName.contains(pattern.substring(1, pattern.length() - 1));
+        }
         if (head) return methodName.endsWith(pattern.substring(1));
         if (tail) return methodName.startsWith(pattern.substring(0, pattern.length() - 1));
         return false;

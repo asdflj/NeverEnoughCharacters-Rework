@@ -12,7 +12,7 @@ public class NechClassTransformer implements IClassTransformer {
     public NechClassTransformer() {}
 
     public byte[] transform(String s, String s1, byte[] bytes) {
-        if (!NechCorePlugin.INITIALIZED) {
+        if (!NechCorePlugin.INITIALIZED || bytes == null) {
             return bytes;
         } else {
             Transformer t;
